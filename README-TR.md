@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="MIT Lisansı" src="https://img.shields.io/badge/license-MIT-dc2626.svg" /></a>
+  <a href="LICENSE"><img alt="GPL-3.0 Lisansı" src="https://img.shields.io/badge/license-GPL--3.0-dc2626.svg" /></a>
   <a href="https://github.com/merteren97/AtrisTube/releases/latest"><img alt="Son Sürüm" src="https://img.shields.io/github/v/release/merteren97/AtrisTube?color=e11d48&label=sürüm" /></a>
   <a href="https://github.com/merteren97/AtrisTube/actions/workflows/ci.yml"><img alt="CI Durumu" src="https://github.com/merteren97/AtrisTube/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://atrishub.com"><img alt="AtrisHub Ekosistemi" src="https://img.shields.io/badge/Atris_Ekosistemi-atrishub.com-ef233c.svg" /></a>
@@ -113,4 +113,4 @@ AtrisTube yalnızca **kişisel, eğitsel ve yetkili kullanım** için geliştiri
 
 ## Lisans
 
-[MIT Lisansı](LICENSE) altında yayınlanmıştır © 2026 Mert Eren ([`@merteren97`](https://github.com/merteren97)) · [atrishub.com](https://atrishub.com)
+[GNU Genel Kamu Lisansı v3.0 (GPL-3.0)](LICENSE) altında yayınlanmıştır © 2026 Mert Eren ([`@merteren97`](https://github.com/merteren97)) · [atrishub.com](https://atrishub.com)

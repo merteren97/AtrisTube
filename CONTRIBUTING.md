@@ -28,4 +28,4 @@ If you change UI or interaction flows, describe how you tested them (OS, theme, 
 
 - Use the provided [Bug Report](.github/ISSUE_TEMPLATE/bug_report.yml) and [Feature Request](.github/ISSUE_TEMPLATE/feature_request.yml) forms for issues.
 - Fill out the checklist in the PR template and link any related issue.
-- By contributing, you agree that your contributions will be licensed under the [MIT License](LICENSE).
+- By contributing, you agree that your contributions will be licensed under the [GNU General Public License v3.0](LICENSE).

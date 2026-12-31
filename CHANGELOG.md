@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-- Public open-source repository scaffolding (MIT license, contributor/security docs, issue & PR templates).
+- Public open-source repository scaffolding (GPL-3.0 license, contributor/security docs, issue & PR templates).
 - GitHub Actions CI workflow (frontend typecheck/build on Ubuntu, Rust tests/check on Windows).
 - Signed GitHub Releases pipeline with Tauri 2 updater artifact generation and `latest.json`.
 - Tauri 2 auto-updater integration with graceful fallback on unsigned local development builds.

@@ -1,6 +1,7 @@
 {
   "name": "atris-tube",
   "version": "1.0.0",
+  "license": "GPL-3.0-only",
   "private": true,
   "type": "module",
   "description": "Professional YouTube & Media Search, Playlist Explorer and Queue Downloader",
