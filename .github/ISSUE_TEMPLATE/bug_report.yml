@@ -1,0 +1,64 @@
+name: Bug Report
+description: Report a bug or crash in AtrisTube
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve AtrisTube! Please fill in the details below so we can reproduce the issue quickly.
+
+  - type: input
+    id: app-version
+    attributes:
+      label: AtrisTube Version
+      description: Found in Settings → About / Updates.
+      placeholder: "e.g., 1.0.0"
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating System
+      placeholder: "e.g., Windows 11 24H2 (x64)"
+    validations:
+      required: true
+
+  - type: input
+    id: media-tools
+    attributes:
+      label: yt-dlp / ffmpeg Versions
+      description: Include the versions shown in Settings or from your terminal (`yt-dlp --version`, `ffmpeg -version`).
+      placeholder: "e.g., yt-dlp 2026.x.x / ffmpeg 7.x"
+    validations:
+      required: false
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the bug clearly, including what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open AtrisTube
+        2. Search for / paste ...
+        3. Click ...
+        4. Observe error
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error Message or Logs
+      description: Paste any relevant error text (remove personal paths or tokens if needed).
+      render: text
+    validations:
+      required: false
