@@ -5,6 +5,7 @@ import type {
   AppUpdateInfo,
   AppUpdateProgressEvent,
   BootstrapPayload,
+  EngineInstallProgressEvent,
   EnqueuePayload,
   HistoryItem,
   MediaInspectionResult,
@@ -181,6 +182,11 @@ export const api = {
     return invoke<string>("update_ytdlp");
   },
 
+  installFfmpeg: async (): Promise<string> => {
+    if (!isNativeRuntime()) return "7.1-mock";
+    return invoke<string>("install_ffmpeg");
+  },
+
   checkAppUpdate: async (): Promise<AppUpdateInfo> => {
     if (!isNativeRuntime()) {
       return {
@@ -206,6 +212,18 @@ export async function subscribeAppUpdateProgress(
   }
 
   return listen<AppUpdateProgressEvent>("app-update-progress", (e) => {
+    callback(e.payload);
+  });
+}
+
+export async function subscribeEngineInstallProgress(
+  callback: (event: EngineInstallProgressEvent) => void
+): Promise<() => void> {
+  if (!isNativeRuntime()) {
+    return () => undefined;
+  }
+
+  return listen<EngineInstallProgressEvent>("engine-install-progress", (e) => {
     callback(e.payload);
   });
 }

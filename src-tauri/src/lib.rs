@@ -45,6 +45,7 @@ pub fn run() {
             commands::open_folder,
             commands::check_ytdlp_update,
             commands::update_ytdlp,
+            commands::install_ffmpeg,
             commands::check_app_update,
             commands::install_app_update,
         ])

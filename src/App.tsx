@@ -630,6 +630,36 @@ export default function App() {
 
           {/* Tab Screens */}
           <main className="flex-1 overflow-y-auto p-5 relative app-scrollbar">
+            {!loading &&
+              engineStatus &&
+              (!engineStatus.ytdlpReady || !engineStatus.ffmpegReady) &&
+              currentNav !== "settings" && (
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--warning-border)] bg-[var(--warning-soft)] px-4 py-3 text-xs">
+                  <div className="flex items-center gap-2.5 text-[var(--foreground)]">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-[var(--warning)]" />
+                    <span>
+                      Eksik indirme bileşeni tespit edildi:{" "}
+                      <strong>
+                        {[
+                          !engineStatus.ytdlpReady ? "yt-dlp" : null,
+                          !engineStatus.ffmpegReady ? "FFmpeg" : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" ve ")}
+                      </strong>
+                      . Yüksek kalite video birleştirme ve MP3/FLAC dönüştürme için tek tıkla kurabilirsiniz.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCurrentNav("settings")}
+                    className="shrink-0 rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] transition-colors"
+                  >
+                    Ayarlar&apos;dan Kur
+                  </button>
+                </div>
+              )}
+
             {loading && !settings ? (
               <div className="flex h-full min-h-[260px] flex-col items-center justify-center gap-3 text-[var(--muted-foreground)]">
                 <Loader2 className="h-6 w-6 animate-spin text-[var(--primary)]" />

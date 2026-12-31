@@ -1,13 +1,15 @@
 use std::path::{Path, PathBuf};
 use std::process::Stdio;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::Value;
+use tauri::{AppHandle, Emitter};
+use tokio::io::AsyncWriteExt;
 use tokio::process::Command;
 
 use crate::models::{
-    EngineStatus, MediaInspectionResult, PlaylistInfo, SearchResponse, StreamFormat,
-    ThumbnailItem, VideoSearchResult, YtdlpUpdateCheck,
+    EngineInstallProgressEvent, EngineStatus, MediaInspectionResult, PlaylistInfo, SearchResponse,
+    StreamFormat, ThumbnailItem, VideoSearchResult, YtdlpUpdateCheck,
 };
 use crate::storage;
 
@@ -125,6 +127,89 @@ fn build_http_client() -> Result<reqwest::Client, String> {
         .map_err(|e| format!("HTTP istemcisi oluşturulamadı: {}", e))
 }
 
+fn build_download_client() -> Result<reqwest::Client, String> {
+    reqwest::Client::builder()
+        .user_agent("AtrisTube/1.0")
+        .connect_timeout(Duration::from_secs(30))
+        .timeout(Duration::from_secs(600))
+        .build()
+        .map_err(|e| format!("İndirme istemcisi oluşturulamadı: {}", e))
+}
+
+fn emit_engine_progress(
+    app: Option<&AppHandle>,
+    component: &str,
+    phase: &str,
+    downloaded_bytes: u64,
+    total_bytes: Option<u64>,
+) {
+    if let Some(handle) = app {
+        let _ = handle.emit(
+            "engine-install-progress",
+            &EngineInstallProgressEvent {
+                component: component.to_string(),
+                phase: phase.to_string(),
+                downloaded_bytes,
+                total_bytes,
+            },
+        );
+    }
+}
+
+async fn stream_download_to_file(
+    client: &reqwest::Client,
+    url: &str,
+    dest_path: &Path,
+    app: Option<&AppHandle>,
+    component: &str,
+) -> Result<(), String> {
+    let mut resp = client
+        .get(url)
+        .send()
+        .await
+        .map_err(|e| format!("{} indirilemedi: {}", component, e))?;
+
+    if !resp.status().is_success() {
+        return Err(format!(
+            "{} indirme başarısız: HTTP {}",
+            component,
+            resp.status()
+        ));
+    }
+
+    let total_bytes = resp.content_length();
+    let mut file = tokio::fs::File::create(dest_path)
+        .await
+        .map_err(|e| format!("Geçici dosya oluşturulamadı: {}", e))?;
+
+    let mut downloaded: u64 = 0;
+    let mut last_emit = Instant::now();
+    emit_engine_progress(app, component, "downloading", 0, total_bytes);
+
+    while let Some(chunk) = resp
+        .chunk()
+        .await
+        .map_err(|e| format!("{} indirme verisi okunamadı: {}", component, e))?
+    {
+        file.write_all(&chunk)
+            .await
+            .map_err(|e| format!("{} dosyası yazılamadı: {}", component, e))?;
+        downloaded = downloaded.saturating_add(chunk.len() as u64);
+
+        if last_emit.elapsed() >= Duration::from_millis(120) {
+            last_emit = Instant::now();
+            emit_engine_progress(app, component, "downloading", downloaded, total_bytes);
+        }
+    }
+
+    file.flush()
+        .await
+        .map_err(|e| format!("{} dosyası tamamlanamadı: {}", component, e))?;
+
+    emit_engine_progress(app, component, "downloading", downloaded, total_bytes);
+    Ok(())
+}
+
 pub async fn check_ytdlp_update() -> Result<YtdlpUpdateCheck, String> {
     let status = get_engine_status().await;
     let current_version = status.ytdlp_version;
@@ -168,7 +253,7 @@ pub async fn check_ytdlp_update() -> Result<YtdlpUpdateCheck, String> {
     })
 }
 
-pub async fn update_ytdlp() -> Result<String, String> {
+pub async fn update_ytdlp(app: Option<&AppHandle>) -> Result<String, String> {
     let client = build_http_client()?;
     let resp = client
         .get("https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest")
@@ -227,27 +312,13 @@ pub async fn update_ytdlp() -> Result<String, String> {
     let target_path = bin_dir.join(binary_name("yt-dlp"));
     let tmp_path = bin_dir.join(format!("{}.download", binary_name("yt-dlp")));
 
-    let bin_resp = client
-        .get(&download_url)
-        .send()
-        .await
-        .map_err(|e| format!("yt-dlp indirilemedi: {}", e))?;
-
-    if !bin_resp.status().is_success() {
-        return Err(format!(
-            "yt-dlp indirme başarısız: HTTP {}",
-            bin_resp.status()
-        ));
+    let dl_client = build_download_client()?;
+    if let Err(err) = stream_download_to_file(&dl_client, &download_url, &tmp_path, app, "ytdlp").await {
+        let _ = std::fs::remove_file(&tmp_path);
+        return Err(err);
     }
 
-    let bytes = bin_resp
-        .bytes()
-        .await
-        .map_err(|e| format!("yt-dlp indirme verisi okunamadı: {}", e))?;
-
-    tokio::fs::write(&tmp_path, &bytes)
-        .await
-        .map_err(|e| format!("yt-dlp dosyası yazılamadı: {}", e))?;
+    emit_engine_progress(app, "ytdlp", "verifying", 0, None);
 
     #[cfg(unix)]
     {
@@ -273,7 +344,109 @@ pub async fn update_ytdlp() -> Result<String, String> {
         .await
         .unwrap_or(latest_tag);
 
+    emit_engine_progress(app, "ytdlp", "done", 0, None);
     Ok(ver)
+}
+
+pub async fn install_ffmpeg(app: Option<&AppHandle>) -> Result<String, String> {
+    #[cfg(not(windows))]
+    {
+        let _ = app;
+        return Err(
+            "Otomatik FFmpeg kurulumu şu an Windows için destekleniyor. Lütfen sistem paket yöneticinizle (brew install ffmpeg / apt install ffmpeg) kurun."
+                .to_string(),
+        );
+    }
+
+    #[cfg(windows)]
+    {
+        let bin_dir = storage::bin_dir();
+        storage::ensure_dir(&bin_dir)?;
+
+        let zip_path = bin_dir.join("ffmpeg.download.zip");
+        let download_url =
+            "https://github.com/yt-dlp/FFmpeg-Builds/releases/latest/download/ffmpeg-master-latest-win64-gpl.zip";
+
+        let dl_client = build_download_client()?;
+        if let Err(err) =
+            stream_download_to_file(&dl_client, download_url, &zip_path, app, "ffmpeg").await
+        {
+            let _ = std::fs::remove_file(&zip_path);
+            return Err(err);
+        }
+
+        emit_engine_progress(app, "ffmpeg", "extracting", 0, None);
+
+        let zip_for_extract = zip_path.clone();
+        let bin_dir_clone = bin_dir.clone();
+        let extract_res = tokio::task::spawn_blocking(move || -> Result<(), String> {
+            let file = std::fs::File::open(&zip_for_extract)
+                .map_err(|e| format!("FFmpeg arşivi açılamadı: {}", e))?;
+            let mut archive = zip::ZipArchive::new(file)
+                .map_err(|e| format!("FFmpeg ZIP arşivi okunamadı: {}", e))?;
+
+            let mut extracted_ffmpeg = false;
+            for i in 0..archive.len() {
+                let mut entry = archive
+                    .by_index(i)
+                    .map_err(|e| format!("Arşiv girdisi okunamadı: {}", e))?;
+                if entry.is_dir() {
+                    continue;
+                }
+                let entry_name = entry
+                    .name()
+                    .map_err(|e| format!("Arşiv dosya adı okunamadı: {}", e))?
+                    .replace('\\', "/");
+                let file_name = entry_name.rsplit('/').next().unwrap_or("");
+                if file_name.eq_ignore_ascii_case("ffmpeg.exe")
+                    || file_name.eq_ignore_ascii_case("ffprobe.exe")
+                {
+                    let target = bin_dir_clone.join(file_name);
+                    let tmp = bin_dir_clone.join(format!("{}.tmp", file_name));
+                    let mut out = std::fs::File::create(&tmp)
+                        .map_err(|e| format!("{} oluşturulamadı: {}", file_name, e))?;
+                    std::io::copy(&mut entry, &mut out)
+                        .map_err(|e| format!("{} çıkarılamadı: {}", file_name, e))?;
+                    drop(out);
+
+                    if target.exists() {
+                        let _ = std::fs::remove_file(&target);
+                    }
+                    std::fs::rename(&tmp, &target)
+                        .map_err(|e| format!("{} yerleştirilemedi: {}", file_name, e))?;
+
+                    if file_name.eq_ignore_ascii_case("ffmpeg.exe") {
+                        extracted_ffmpeg = true;
+                    }
+                }
+            }
+
+            if !extracted_ffmpeg {
+                return Err("İndirilen arşiv içinde ffmpeg.exe bulunamadı.".to_string());
+            }
+            Ok(())
+        })
+        .await
+        .map_err(|e| format!("FFmpeg çıkarma görevi başarısız: {}", e))?;
+
+        let _ = std::fs::remove_file(&zip_path);
+        extract_res?;
+
+        emit_engine_progress(app, "ffmpeg", "verifying", 0, None);
+        let ffmpeg_path = bin_dir.join(binary_name("ffmpeg"));
+        let ver = run_version_command(&ffmpeg_path, "-version")
+            .await
+            .map(|raw| {
+                raw.split_whitespace()
+                    .nth(2)
+                    .unwrap_or(raw.as_str())
+                    .to_string()
+            })
+            .unwrap_or_else(|| "installed".to_string());
+
+        emit_engine_progress(app, "ffmpeg", "done", 0, None);
+        Ok(ver)
+    }
 }
 
 pub fn format_duration(seconds: Option<u64>) -> String {

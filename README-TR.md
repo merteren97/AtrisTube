@@ -47,8 +47,7 @@ AtrisTube, **Atris** masaüstü uygulama ekosisteminin bir parçasıdır. Diğer
 
 En güncel Windows kurulum dosyasını (`-setup.exe` veya `.msi`) [GitHub Releases](https://github.com/merteren97/AtrisTube/releases/latest) sayfasından indirin.
 
-- İlk açılışta **Ayarlar & Motor** ekranından `yt-dlp` motorunu tek tıkla indirebilirsiniz.
-- Video/ses birleştirme, ses dönüştürme ve kapak/meta veri gömme için **`ffmpeg`** aracının sistem `PATH` değişkeninde kurulu olması gerekir.
+- İlk açılışta **Ayarlar & Motor** ekranından hem **`yt-dlp`** hem de **`FFmpeg`** bileşenlerini tek tıkla otomatik kurabilirsiniz (Windows'ta manuel `PATH` ayarı gerekmez).
 - Yeni sürümler yayınlandığında uygulama içinden imzalı olarak otomatik indirilir ve kurulur.
 
 ### Kaynak Koddan Derleme

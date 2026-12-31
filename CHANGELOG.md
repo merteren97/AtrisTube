@@ -6,10 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-- Public open-source repository scaffolding (GPL-3.0 license, contributor/security docs, issue & PR templates).
-- GitHub Actions CI workflow (frontend typecheck/build on Ubuntu, Rust tests/check on Windows).
-- Signed GitHub Releases pipeline with Tauri 2 updater artifact generation and `latest.json`.
-- Tauri 2 auto-updater integration with graceful fallback on unsigned local development builds.
+## [1.0.1] - 2026-12-31
+
+### Added
+
+- One-click in-app **FFmpeg** installer (`ffmpeg.exe` & `ffprobe.exe` from `yt-dlp/FFmpeg-Builds`) into local app bin directory on Windows — no manual `PATH` setup required.
+- Live streaming download & extraction progress bar (`engine-install-progress`) for both `yt-dlp` and `FFmpeg` setup/updates.
+- Dedicated per-engine Install/Update buttons and an **"Install Missing" (`Eksikleri Kur`)** action in Settings.
+- Top missing-dependency banner with direct shortcut to Settings when `yt-dlp` or `FFmpeg` is absent.
+
+### Changed
+
+- Upgraded `update_ytdlp` to stream directly to disk for lower memory usage.
+- Switched project license to **GNU General Public License v3.0 (GPL-3.0)**.
 
 ## [1.0.0] - 2026-12-31
 

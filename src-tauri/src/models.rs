@@ -255,3 +255,13 @@ pub struct AppUpdateProgressEvent {
     pub total_bytes: Option<u64>,
     pub phase: String,
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EngineInstallProgressEvent {
+    pub component: String,
+    pub phase: String,
+    pub downloaded_bytes: u64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub total_bytes: Option<u64>,
+}

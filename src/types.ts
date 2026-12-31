@@ -176,3 +176,10 @@ export type AppUpdateProgressEvent = {
   totalBytes?: number;
   phase: string;
 };
+
+export type EngineInstallProgressEvent = {
+  component: "ytdlp" | "ffmpeg" | string;
+  phase: "downloading" | "extracting" | "verifying" | "done" | string;
+  downloadedBytes: number;
+  totalBytes?: number;
+};

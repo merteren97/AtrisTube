@@ -323,8 +323,13 @@ pub async fn check_ytdlp_update() -> Result<YtdlpUpdateCheck, String> {
 }
 
 #[tauri::command]
-pub async fn update_ytdlp() -> Result<String, String> {
-    engine::update_ytdlp().await
+pub async fn update_ytdlp(app: AppHandle) -> Result<String, String> {
+    engine::update_ytdlp(Some(&app)).await
+}
+
+#[tauri::command]
+pub async fn install_ffmpeg(app: AppHandle) -> Result<String, String> {
+    engine::install_ffmpeg(Some(&app)).await
 }
 
 fn updater_pubkey_configured(app: &AppHandle) -> bool {

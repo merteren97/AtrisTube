@@ -47,8 +47,7 @@ AtrisTube is part of the **Atris** desktop application ecosystem. Discover more 
 
 Download the latest Windows installer (`-setup.exe` or `.msi`) from the [GitHub Releases](https://github.com/merteren97/AtrisTube/releases/latest) page.
 
-- On first launch, open **Settings** to automatically install/update `yt-dlp` in one click.
-- Install **`ffmpeg`** and ensure it is available on your system `PATH` (used for video/audio stream merging, audio extraction, and metadata/thumbnail embedding).
+- On first launch, open **Settings → Engine & Dependencies** to install **`yt-dlp`** and **`FFmpeg`** in one click (no manual `PATH` setup required on Windows).
 - Future updates are delivered automatically inside the app via signed GitHub Releases (`latest.json`).
 
 ### Build from Source
